@@ -1,0 +1,18 @@
+(() => {
+ const $=s=>document.querySelector(s),grid=$('#grid'),modal=$('#modal'),body=$('#mbody'),q=$('#q'),dept=$('#dept'),clear=$('#clear');
+ const wa=p=>'https://wa.me/234'+p.replace(/^0/,'');
+ const intl=p=>'+234 '+p.slice(1,4)+' '+p.slice(4,7)+' '+p.slice(7);
+ [...new Set(EXCOS.map(e=>e.dept))].sort().forEach(d=>dept.add(new Option(d,d)));
+ const card=(e)=>`<li><button class="card" data-id="${e.id}" aria-haspopup="dialog"><span class="ph"><img src="${e.photo}" alt="Portrait of ${e.name}" loading="lazy"></span><span class="info"><span class="dept">Dept. ${e.dept}</span><strong>${e.name}</strong><span class="office">${e.office}</span><span class="cta">View profile →</span></span></button></li>`;
+ function render(){const t=q.value.trim().toLowerCase(),d=dept.value,list=EXCOS.filter(e=>(!d||e.dept===d)&&(!t||(e.name+' '+e.office).toLowerCase().includes(t)));grid.innerHTML=list.map(card).join('');$('#count').textContent=list.length===EXCOS.length?'Showing all '+list.length+' executives':list.length+' of '+EXCOS.length+' executives match';$('#none').hidden=list.length>0;clear.hidden=!(t||d)}
+ q.addEventListener('input',render);dept.addEventListener('change',render);clear.addEventListener('click',()=>{q.value='';dept.value='';render()});
+ const fields=[['State of origin','state'],['Current residence','residence'],['Residence in school','hostel'],['Occupation','occupation'],['Interests','interests'],['Relationship status','relationship']];
+ const details=e=>fields.some(([,k])=>e[k])?`<section><h3>Personal details</h3><dl class="det">${fields.filter(([,k])=>e[k]).map(([l,k])=>`<div><dt>${l}</dt><dd>${e[k]}</dd></div>`).join('')}</dl></section>`:'';
+ const profile=e=>`<div class="prof"><div class="side"><img src="${e.photo}" alt="Portrait of ${e.name}"><p class="badge">2026/2027 Executive Council</p></div><div class="main"><h2 id="m-name">${e.name}</h2><p class="m-office">${e.office}</p><p class="meta">Department: ${e.dept}${e.level?'<br>Level: '+e.level:''}</p><section><h3>About the executive</h3>${e.bio?e.bio.split('\\n\\n').map(t=>'<p>'+t+'</p>').join(''):'<p class="tbd">Biography to be added.</p>'}</section>${details(e)}<section><h3>Constitutional duties</h3><p class="intro">${e.intro}</p><ol class="duties">${e.duties.map((d,i)=>`<li><span>${i+1}</span><p>${d}</p></li>`).join('')}</ol></section><section><h3>Contact</h3><p class="phone">${intl(e.phone)}</p><div class="acts"><a class="btn" href="${wa(e.phone)}" target="_blank" rel="noopener">Message on WhatsApp</a><a class="btn ghost" href="tel:${e.phone}">Call ${e.phone}</a></div></section></div></div>`;
+ let last=null;
+ function open(id,btn){last=btn;body.innerHTML=profile(EXCOS.find(e=>e.id===id));modal.hidden=false;document.body.classList.add('lock');requestAnimationFrame(()=>{modal.classList.add('open');$('#x').focus()})}
+ function close(){modal.classList.remove('open');document.body.classList.remove('lock');setTimeout(()=>{modal.hidden=true;last&&last.focus()},260)}
+ grid.addEventListener('click',ev=>{const b=ev.target.closest('.card');if(b)open(b.dataset.id,b)});$('#x').addEventListener('click',close);modal.addEventListener('click',ev=>{if(ev.target===modal)close()});document.addEventListener('keydown',ev=>{if(!modal.hidden&&ev.key==='Escape')close()});
+ const burger=$('#burger'),menu=$('#menu');burger.addEventListener('click',()=>{const o=menu.classList.toggle('show');burger.setAttribute('aria-expanded',o)});menu.addEventListener('click',ev=>{if(ev.target.tagName==='A'){menu.classList.remove('show');burger.setAttribute('aria-expanded',false)}});
+ render();
+})();
